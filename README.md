@@ -1,36 +1,70 @@
 # The Ridgeview Haven
 
-A responsive boutique-hospitality website demo built with plain HTML, CSS and JavaScript. It has no build step or server dependency.
+A polished, responsive website demo for a boutique hotel, guest house, or vacation rental. The project uses plain HTML, CSS, and JavaScript, so it can be hosted as a static site with no build tools or backend.
 
-## Customize this demo
+> **Demo only:** Property information, rates, phone numbers, location, guest ratings, and reviews are sample content. Replace them with verified details before publishing for a real property.
 
-Start with [`config.js`](config.js). It contains the property name and copy, colors, contact details, location, seasonal rates, room inventory, photography URLs, amenities, dining highlights, guest-review examples, add-ons, event options, policies and FAQs. The page reads those values and renders the relevant sections automatically.
+## Features
 
-To adapt it for a client:
+- Responsive layouts for desktop, tablet, and mobile, with mobile navigation and a sticky booking bar.
+- Room cards with category filters, image sliders, availability labels, seasonal rates, and room detail dialogs.
+- Owner Preview Mode for changing room availability and switching between peak and off-peak rates.
+- Date and guest search that filters rooms, plus direct-booking discounts and a sample promo code.
+- Amenities, dining highlights, a categorized photo gallery, and a keyboard-accessible lightbox.
+- Nearby attractions, local recommendations, sample guest reviews, house rules, and an FAQ accordion.
+- A four-step booking demo with optional add-ons, estimated tax, a generated reference, and a calendar download.
+- WhatsApp links with prefilled booking or event messages.
 
-1. Replace the sample phone, WhatsApp number, email, address and map coordinates.
-2. Update the room list, room photos, capacities, seasonal rates and availability.
-3. Replace the sample reviews, ratings, amenity claims, dining details and policies with approved property information.
-4. Replace the image URLs with licensed property photography. The current image URLs are remote Unsplash demo photos, so an internet connection is needed to display them.
-5. Update the theme colors in `config.js` and preview the page at desktop and mobile widths.
+## Project files
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | Page structure and content sections |
+| `config.js` | Central property, theme, contact, location, photo, room, and rate settings |
+| `styles.css` | Visual design and responsive layouts |
+| `app.js` | Filters, owner controls, booking flow, gallery, and other interactions |
+| `README.md` | Project setup and deployment guide |
 
 ## Run locally
 
-Open `index.html` in a browser. The project uses `config.js`, `styles.css` and `app.js` from the same folder.
+1. Download or clone this repository.
+2. Keep `index.html`, `config.js`, `styles.css`, and `app.js` together in the same folder.
+3. Open `index.html` in a modern browser. You can also use a local preview extension such as Live Server in Visual Studio Code.
 
-## Interactions included
+No package installation or build command is required.
 
-- Owner Preview Mode shows room inventory controls and peak/off-peak rate switching.
-- Date and guest search filters room cards. Room cards have image sliders, details dialogs, direct rates and select-room actions.
-- The gallery has category filters and an accessible lightbox with previous/next controls.
-- Guest review carousel, house-rule content, FAQ accordion, contact links and mobile navigation are included.
-- The booking drawer calculates nights, discounted rates, optional extras and estimated tax; it creates a demo reference and downloadable calendar file.
-- WhatsApp buttons prepare messages with the chosen room, dates, guest count and estimate. Group-event inquiries also open a prepared WhatsApp message.
+## Customize for a property
 
-## Demo limitations
+Edit `config.js` first. It holds the property-specific content and settings in one place.
 
-This front end does not connect to a booking engine, database, payment processor, email service or newsletter platform. A submitted booking only creates an on-screen demo receipt; it does not reserve inventory. The event form opens WhatsApp for the user to send the message. Guest reviews, scores, property location, pricing, policies and contact details are sample content and must be verified and replaced before a public launch.
+- **Brand and copy:** `brand` and `copy`
+- **Colors:** `theme`
+- **Phone, WhatsApp, email, and social links:** `contact`
+- **Address, map coordinates, nearby places, and local recommendations:** `location`
+- **Currency, discount, taxes, promo code, and booking defaults:** `booking`
+- **Peak and off-peak rates, rooms, photos, and availability:** `seasonalRates` and `rooms`
+- **Amenities, dining, gallery, reviews, add-ons, event form, policies, and FAQs:** their matching config sections
+
+Use an international format for phone links. For WhatsApp, set `whatsappNumber` to the country code and phone number using digits only, without `+`, spaces, or punctuation. Replace the sample contact details and confirm the domain, photos, policies, prices, and any claims before publishing.
+
+The demo photos are remote Unsplash URLs stored in `config.js`, so visitors need an internet connection to see them. Replace them with your own licensed image URLs or add image files to the repository and use relative paths.
 
 ## Publish with GitHub Pages
 
-Upload the contents of this folder to the root of a GitHub repository, then enable GitHub Pages for the repository's `main` branch and `/ (root)` folder. Because this is a static demo, no backend setup is needed for the demo interactions.
+1. Put the website files (`index.html`, `config.js`, `styles.css`, and `app.js`) in the repository root.
+2. Push or upload the files to the `main` branch.
+3. In GitHub, open **Settings → Pages**.
+4. Under **Build and deployment**, select **Deploy from a branch**.
+5. Choose the `main` branch and the `/ (root)` folder, then save.
+6. Wait for GitHub Pages to publish the site. The live address will appear in the Pages settings.
+
+GitHub Pages hosts the front end only. It does not provide a booking database or process payments.
+
+## Demo limitations
+
+- Submitting the booking form displays a demo receipt only; it does not reserve a room or store guest information.
+- Payment options are illustrative. No payment is collected.
+- The event form opens WhatsApp with a prepared message; the visitor must send it.
+- The newsletter form is a visual demo and does not save email addresses.
+- Availability is controlled by the Owner Preview Mode toggle; no live calendar or booking engine is connected.
+- Replace the example ratings and testimonials with genuine guest feedback before presenting the site as a real property.
