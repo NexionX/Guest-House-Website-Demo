@@ -115,11 +115,43 @@
   function setCounter(input, delta) {
     const field = $(input);
     if (!field) return;
+    if (input === "#searchAdults" || input === "#searchChildren") {
+      const adults = $("#searchAdults");
+      const children = $("#searchChildren");
+      const other = input === "#searchAdults" ? Number(children.value) : Number(adults.value);
+      const max = Math.max(input === "#searchAdults" ? 1 : 0, C.booking.maxGuests - other);
+      const min = Number(field.min || 0);
+      field.value = Math.max(min, Math.min(max, Number(field.value || min) + delta));
+      normalizeGuestPair(adults, children, C.booking.maxGuests, field.id);
+      updateBookingUI();
+      return;
+    }
     const min = Number(field.min || 0);
     const max = Math.min(Number(field.max || C.booking.maxGuests), C.booking.maxGuests);
     field.value = Math.max(min, Math.min(max, Number(field.value || min) + delta));
     if (input === "#searchCheckin") updateCheckoutMin();
     updateBookingUI();
+  }
+
+  function normalizeGuestPair(adultsField, childrenField, maximum, changedId = null) {
+    if (!adultsField || !childrenField) return;
+    const maxGuests = Math.max(1, Number(maximum) || 1);
+    let adults = Math.max(1, Number(adultsField.value) || 1);
+    let children = Math.max(0, Number(childrenField.value) || 0);
+    if (changedId === adultsField.id) {
+      adults = Math.min(adults, maxGuests);
+      children = Math.min(children, Math.max(0, maxGuests - adults));
+    } else if (changedId === childrenField.id) {
+      children = Math.min(children, Math.max(0, maxGuests - 1));
+      adults = Math.min(adults, Math.max(1, maxGuests - children));
+    } else {
+      adults = Math.min(adults, maxGuests);
+      children = Math.min(children, Math.max(0, maxGuests - adults));
+    }
+    adultsField.value = adults;
+    childrenField.value = children;
+    adultsField.max = maxGuests;
+    childrenField.max = Math.max(0, maxGuests - adults);
   }
 
   function updateCheckoutMin() {
@@ -250,7 +282,8 @@
   }
 
   function openBooking(roomId = null) {
-    state.selectedRoom = roomById(roomId) || (state.selectedRoom && roomById(state.selectedRoom.id)) || C.rooms.find((room) => room.available) || C.rooms[0];
+    const requestedGuests = guestCount().total;
+    state.selectedRoom = roomById(roomId) || (state.selectedRoom && roomById(state.selectedRoom.id)) || C.rooms.find((room) => room.available && room.maxGuests >= requestedGuests) || C.rooms.find((room) => room.available) || C.rooms[0];
     state.bookingStep = 0;
     state.bookingAddons.clear();
     state.guestDetails = {};
@@ -309,7 +342,13 @@
     const guests = bookingGuests();
     const content = $("#bookingStepContent");
     if (state.bookingStep === 0) {
-      content.innerHTML = `<h3 class="booking-step-title">Confirm the details</h3><p class="booking-step-subtitle">Adjust your dates and guests. Your direct rate updates as you go.</p><div class="selected-room-box">${image(room.images[0], room.name)}<div><strong>${esc(room.name)}</strong><span>${room.size.toLocaleString()} sq ft · ${esc(room.categoryLabel)}</span></div></div><div class="booking-form"><label>Check-in<input id="bookingCheckin" type="date" value="${esc(dates.checkin)}" min="${esc($("#searchCheckin").min)}" required></label><label>Check-out<input id="bookingCheckout" type="date" value="${esc(dates.checkout)}" min="${esc(dates.checkin)}" required></label><div class="full-field"><span class="mini-label">Guests</span><div class="guest-picker"><div class="guest-count"><label for="bookingAdults">Adults</label><div class="stepper"><button type="button" data-booking-count="bookingAdults" data-delta="-1" aria-label="Remove an adult">−</button><input id="bookingAdults" type="number" min="1" max="${C.booking.maxGuests}" value="${guests.adults}"><button type="button" data-booking-count="bookingAdults" data-delta="1" aria-label="Add an adult">+</button></div></div><div class="guest-count"><label for="bookingChildren">Children</label><div class="stepper"><button type="button" data-booking-count="bookingChildren" data-delta="-1" aria-label="Remove a child">−</button><input id="bookingChildren" type="number" min="0" max="${C.booking.maxGuests - 1}" value="${guests.children}"><button type="button" data-booking-count="bookingChildren" data-delta="1" aria-label="Add a child">+</button></div></div></div></div>${room.maxGuests < guests.total ? `<p class="full-field form-hint">This room accommodates up to ${room.maxGuests}. Update your guest count or choose another room.</p>` : ""}<p class="full-field form-hint">Breakfast is included for registered guests. Taxes are estimated in this demo.</p></div>`;
+      content.innerHTML = `<h3 class="booking-step-title">Confirm the details</h3><p class="booking-step-subtitle">Adjust your dates and guests. Your direct rate updates as you go.</p><div class="selected-room-box">${image(room.images[0], room.name)}<div><strong>${esc(room.name)}</strong><span>${room.size.toLocaleString()} sq ft · ${esc(room.categoryLabel)}</span></div></div><div class="booking-form"><label>Check-in<input id="bookingCheckin" type="date" value="${esc(dates.checkin)}" min="${esc($("#searchCheckin").min)}" required></label><label>Check-out<input id="bookingCheckout" type="date" value="${esc(dates.checkout)}" min="${esc(dates.checkin)}" required></label><div class="full-field"><span class="mini-label">Guests</span><div class="guest-picker"><div class="guest-count"><label for="bookingAdults">Adults</label><div class="stepper"><button type="button" data-booking-count="bookingAdults" data-delta="-1" aria-label="Remove an adult">−</button><input id="bookingAdults" type="number" min="1" max="${Math.min(C.booking.maxGuests, room.maxGuests)}" value="${guests.adults}"><button type="button" data-booking-count="bookingAdults" data-delta="1" aria-label="Add an adult">+</button></div></div><div class="guest-count"><label for="bookingChildren">Children</label><div class="stepper"><button type="button" data-booking-count="bookingChildren" data-delta="-1" aria-label="Remove a child">−</button><input id="bookingChildren" type="number" min="0" max="${Math.max(0, room.maxGuests - guests.adults)}" value="${guests.children}"><button type="button" data-booking-count="bookingChildren" data-delta="1" aria-label="Add a child">+</button></div></div></div></div>${room.maxGuests < guests.total ? `<p class="full-field form-hint">This room accommodates up to ${room.maxGuests}. Update your guest count or choose another room.</p>` : ""}<p class="full-field form-hint">Breakfast is included for registered guests. Taxes are estimated in this demo.</p></div>`;
+      normalizeGuestPair($("#bookingAdults"), $("#bookingChildren"), Math.min(C.booking.maxGuests, room.maxGuests));
+      $("#searchAdults").value = $("#bookingAdults").value;
+      $("#searchChildren").value = $("#bookingChildren").value;
+      $$(".booking-form .form-hint").forEach((hint) => {
+        if (hint.textContent.startsWith("This room accommodates up to")) hint.remove();
+      });
     } else if (state.bookingStep === 1) {
       content.innerHTML = `<h3 class="booking-step-title">Make it your kind of stay</h3><p class="booking-step-subtitle">Optional extras are added once to your estimated total.</p><div class="addon-list">${C.addOns.map((addon) => `<label class="addon-option"><input type="checkbox" data-addon="${esc(addon.id)}" ${state.bookingAddons.has(addon.id) ? "checked" : ""}><span><strong>${esc(addon.name)}</strong><small>${esc(addon.description)}</small></span><em>+${money(addon.price)}</em></label>`).join("")}</div>`;
     } else if (state.bookingStep === 2) {
@@ -507,7 +546,7 @@
     $("#searchCheckout").addEventListener("change", () => $("#searchCheckout").setCustomValidity(""));
     $$("[data-count]").forEach((button) => button.addEventListener("click", () => setCounter(`#${button.dataset.count}`, Number(button.dataset.delta))));
     $$("#searchAdults, #searchChildren").forEach((input) => input.addEventListener("change", () => {
-      input.value = Math.max(Number(input.min), Math.min(Number(input.max), Number(input.value || input.min)));
+      normalizeGuestPair($("#searchAdults"), $("#searchChildren"), C.booking.maxGuests, input.id);
     }));
 
     $("#roomFilters").addEventListener("click", (event) => {
@@ -592,14 +631,15 @@
       if (stepper) {
         const field = $(`#${stepper.dataset.bookingCount}`);
         const min = Number(field.min || 0);
-        const max = Math.min(Number(field.max || C.booking.maxGuests), C.booking.maxGuests);
+        const adults = $("#bookingAdults");
+        const children = $("#bookingChildren");
+        const sibling = field.id === "bookingAdults" ? children : adults;
+        const roomMaximum = Math.min(C.booking.maxGuests, state.selectedRoom?.maxGuests || C.booking.maxGuests);
+        const max = Math.max(min, roomMaximum - Number(sibling.value || 0));
         field.value = Math.max(min, Math.min(max, Number(field.value || min) + Number(stepper.dataset.delta)));
-        if (field.id === "bookingAdults" || field.id === "bookingChildren") {
-          const adults = Number($("#bookingAdults").value || 1);
-          const children = Number($("#bookingChildren").value || 0);
-          $("#searchAdults").value = adults;
-          $("#searchChildren").value = children;
-        }
+        normalizeGuestPair(adults, children, roomMaximum, field.id);
+        $("#searchAdults").value = adults.value;
+        $("#searchChildren").value = children.value;
         renderBookingSummary();
         updateBookingWhatsApp();
         return;
@@ -627,6 +667,11 @@
       if (event.target.id === "bookingCheckout") $("#searchCheckout").value = event.target.value;
       if (event.target.id === "bookingAdults") $("#searchAdults").value = event.target.value;
       if (event.target.id === "bookingChildren") $("#searchChildren").value = event.target.value;
+      if (event.target.id === "bookingAdults" || event.target.id === "bookingChildren") {
+        normalizeGuestPair($("#bookingAdults"), $("#bookingChildren"), Math.min(C.booking.maxGuests, state.selectedRoom?.maxGuests || C.booking.maxGuests), event.target.id);
+        $("#searchAdults").value = $("#bookingAdults").value;
+        $("#searchChildren").value = $("#bookingChildren").value;
+      }
       renderBookingSummary();
       updateBookingWhatsApp();
     });
