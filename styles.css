@@ -111,8 +111,8 @@ h3 { font-size: 28px; }
 .guest-count { display: grid; gap: 3px; }
 .guest-count > label { font-size: 9px; }
 .stepper { display: flex; align-items: center; gap: 4px; }
-.stepper button { display: grid; width: 21px; height: 21px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; color: var(--forest); background: white; cursor: pointer; line-height: 1; }
-.stepper input { width: 18px; padding: 0; border: 0; color: var(--ink); background: transparent; font-size: 12px; text-align: center; appearance: textfield; }
+.stepper button { display: grid; width: 26px; height: 26px; flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; color: var(--forest); background: white; cursor: pointer; font-size: 16px; line-height: 1; }
+.stepper input { width: 30px; min-width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 3px; color: var(--forest); background: #f7f8f5; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; }
 .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { margin: 0; appearance: none; }
 .promo-field input::placeholder { color: #9ca198; font-weight: 400; }
 .search-button { min-height: 51px; padding-inline: 15px; font-size: 11px; white-space: nowrap; }
@@ -394,7 +394,10 @@ dialog::backdrop { background: rgba(10,20,14,.68); backdrop-filter: blur(3px); }
 .booking-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .booking-form .full-field { grid-column: 1 / -1; }
 .booking-form textarea { min-height: 75px; resize: vertical; }
-.booking-form .guest-picker { justify-content: flex-start; padding: 9px 11px; border: 1px solid rgba(27,59,43,.18); background: #fff; }
+.booking-form .guest-picker { display: grid; grid-template-columns: 1fr 1fr; justify-content: flex-start; gap: 16px; padding: 11px 12px; border: 1px solid rgba(27,59,43,.18); background: #fff; }
+.booking-form .guest-count { min-width: 0; }
+.booking-form .guest-count > label { font-size: 10px; }
+.booking-form .stepper { gap: 8px; }
 .booking-form .search-field { display: grid; gap: 6px; padding: 0; border: 0; }
 .booking-form .search-field input { min-height: 43px; padding: 10px 11px; border: 1px solid rgba(27,59,43,.18); background: #fff; }
 .selected-room-box { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; padding: 9px; border: 1px solid var(--line); background: #fff; }
@@ -549,8 +552,8 @@ dialog::backdrop { background: rgba(10,20,14,.68); backdrop-filter: blur(3px); }
   .search-field input { font-size: 11px; }
   .search-button { min-height: 43px; padding-inline: 9px; font-size: 9px; }
   .guest-picker { gap: 25px; }
-  .stepper button { width: 24px; height: 24px; }
-  .stepper input { width: 21px; }
+  .stepper button { width: 30px; height: 30px; }
+  .stepper input { width: 36px; min-width: 36px; height: 34px; font-size: 16px; }
   .rooms-section { padding-top: 67px; }
   h2 { font-size: 37px; }
   .heading-row { display: block; }
@@ -650,21 +653,30 @@ dialog::backdrop { background: rgba(10,20,14,.68); backdrop-filter: blur(3px); }
   .booking-shell { padding: 18px 17px 15px; }
   .booking-header h2 { font-size: 29px; }
   .booking-progress { gap: 2px; padding-block: 15px; }
-  .progress-step { flex-direction: column; gap: 3px; font-size: 8px; }
+  .progress-step { flex-direction: column; gap: 4px; font-size: 9px; }
   .progress-step::before { width: 21px; height: 21px; }
   .booking-body { grid-template-columns: 1fr; gap: 14px; }
-  .booking-summary { position: static; padding: 11px; }
-  .booking-summary h3 { margin-bottom: 4px; }
-  .summary-line { padding: 5px 0; }
-  .summary-total { padding-top: 8px; }
+  .booking-summary { position: static; padding: 13px; }
+  .booking-summary h3 { margin-bottom: 6px; font-size: 11px; }
+  .summary-line { padding: 7px 0; font-size: 11px; }
+  .summary-line strong { font-size: 11px; }
+  .summary-total { padding-top: 10px; font-size: 11px; }
+  .summary-total strong { font-size: 24px; }
+  .summary-discount { font-size: 9px; line-height: 1.5; }
   .booking-footer { margin-top: 18px; padding-top: 13px; }
   .booking-whatsapp { flex-wrap: wrap; justify-content: center; margin-top: 10px; padding: 9px; }
   .booking-demo-note { margin-top: 7px; }
   .booking-step-title { font-size: 22px; }
-  .booking-form { gap: 9px; }
-  .booking-form label { font-size: 9px; }
-  .booking-form input, .booking-form select, .booking-form textarea { min-height: 39px; padding: 8px; }
-  .booking-form textarea { min-height: 60px; }
+  .booking-form { gap: 11px; }
+  .booking-form label { font-size: 11px; }
+  .booking-form input, .booking-form select, .booking-form textarea { min-height: 44px; padding: 9px 10px; font-size: 16px; }
+  .booking-form textarea { min-height: 74px; }
+  .booking-form .guest-picker { gap: 12px; padding: 11px; }
+  .booking-form .guest-count > label { font-size: 10px; }
+  .booking-form .stepper { gap: 7px; }
+  .booking-form .stepper input { width: 40px; min-width: 40px; height: 36px; font-size: 17px; }
+  .booking-form .stepper button { width: 32px; height: 32px; }
+  .booking-form .form-hint { font-size: 10px; line-height: 1.45; }
   .addon-list { grid-template-columns: 1fr 1fr; gap: 6px; }
   .addon-option { grid-template-columns: 16px 1fr; gap: 7px; padding: 9px 7px; }
   .addon-option em { grid-column: 2; font-size: 9px; }
